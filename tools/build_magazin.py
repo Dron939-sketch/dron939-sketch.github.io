@@ -445,7 +445,7 @@ FAQ = [
      "появляется ссылка на прослушивание — с телефона или компьютера. Ссылка личная, "
      "пожалуйста, не пересылайте её."),
     ("Когда выйдут остальные «Ключи»?",
-     "Серия выходит по одной записи. «Ум-объяснитель» и «Логика» уже продаются. На остальные 45 "
+     "Серия выходит по одной записи. «Ум-объяснитель», «Логика» и «Учиться и помнить» уже продаются. На остальные 44 "
      "можно оформить предзаказ — 690 ₽. Срок выхода — " + KEYS_DUE + ": ссылка придёт на почту "
      "в день выхода записи, делать ничего не нужно. О выходе новых записей — в Telegram-канале."),
 ]
@@ -718,7 +718,7 @@ def recs_html():
                 out.append("</div>")
             if cur == "0":
                 # Первый блок виден, остальные 43 — по нажатию: на телефоне список занимал пять экранов.
-                out.append('<details class="all"><summary>Вся программа — %d %s · две в продаже, остальные — предзаказ по 690 ₽</summary>' % (
+                out.append('<details class="all"><summary>Вся программа — %d %s · три в продаже, остальные — предзаказ по 690 ₽</summary>' % (
                     len(KEYS_ALL), count_word(len(KEYS_ALL), ("запись", "записи", "записей"))))
             out.append('<div class="recs-h">%s. %s</div><div class="recs">' % (blk, KEY_BLOCKS[blk]))
             cur = blk
@@ -727,10 +727,12 @@ def recs_html():
             mark, more = "<em>в продаже · 690 ₽</em>", ('<a class="rb" href="#%s">Купить · 690 ₽</a>' % anchor)
         else:
             f, k = KEYS_TEACH[num]
-            mark = ""
+            released = num == "0.3"
+            mark = "<em>в продаже · 690 ₽</em>" if released else ""
+            btn_class, action = ("rb", "Купить") if released else ("rb pre", "Предзаказ")
             more = ('<small class="teach">Учит замечать: %s. Ключевая идея: %s</small>'
-                    '<a class="rb pre" href="/magazin/zakaz/?t=klyuchi-%s">Предзаказ · 690 ₽</a>' % (
-                        html.escape(f), html.escape(k), num.replace(".", "-")))
+                    '<a class="%s" href="/magazin/zakaz/?t=klyuchi-%s">%s · 690 ₽</a>' % (
+                        html.escape(f), html.escape(k), btn_class, num.replace(".", "-"), action))
         out.append('<div class="rec" id="k-%s"><img src="/magazin/img/k/%02d.webp" width="52" height="52" '
                    'loading="lazy" alt=""><div><b><i>%s</i>%s%s%s</b><small>→ %s</small>%s</div></div>' % (
                        num.replace(".", "-"), i, num, html.escape(title), " ◆" if node else "", mark,
@@ -775,7 +777,7 @@ def build():
         shelf("fredi", "Фреди — программа-собеседник", "",
               '<div class="list">%s</div>' % by("fredi")),
         shelf("klyuchi", "Аудиосерия «Ключи» — фундамент предметов", "",
-              '<div class="keys"><span class="status">две записи — в продаже · остальные 45 — предзаказ по 690 ₽, выход ' + KEYS_DUE + '</span>\n'
+              '<div class="keys"><span class="status">три записи — в продаже · остальные 44 — предзаказ по 690 ₽, выход ' + KEYS_DUE + '</span>\n'
               '<p class="shelf-lead">Серия коротких аудиозаписей: одна запись — один предмет, 15–20 минут, '
               'два голоса в наушниках. Понять, с чего начать, помогает бесплатный тест ниже.</p>\n'
               '<a class="kt-cta" href="/testy/klyuchi-karta-probelov/" onclick="try{ym(108138656,\'reachGoal\',\'klyuchi_test_from_shop\')}catch(e){}">'
@@ -964,11 +966,12 @@ def order_catalog():
         if num in ("0.1", "0.2"):
             continue
         f, k = KEYS_TEACH[num]
+        released = num == "0.3"
         cat["klyuchi-" + num.replace(".", "-")] = {
             "name": "«Ключи». Запись %s «%s»" % (num, title), "amount": 690,
-            "img": "/magazin/img/k/%02d.webp" % i, "digital": True, "preorder": True,
-            "kind": "Аудиозапись · предзаказ",
-            "note": "· предзаказ, выход " + KEYS_DUE + ": ссылка придёт на почту в день выхода",
+            "img": "/magazin/img/k/%02d.webp" % i, "digital": True, "preorder": not released,
+            "kind": "Аудиозапись · 15 минут" if released else "Аудиозапись · предзаказ",
+            "note": "· ссылка на почту сразу после оплаты" if released else "· предзаказ, выход " + KEYS_DUE + ": ссылка придёт на почту в день выхода",
             "desc": "Учит замечать: %s. Ключевая идея: %s" % (f, k)}
     return cat
 
