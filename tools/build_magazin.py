@@ -410,7 +410,7 @@ AUTHOR_HTML = (
 BUY_JS = r"""
 (function(){var au=document.querySelector('.listen audio');
 if(au)au.addEventListener('play',function(){try{ym(108138656,'reachGoal','klyuchi_preview_play')}catch(x){}},{once:true});
-var f=document.querySelector('.bf');if(!f)return;
+document.querySelectorAll('.bf').forEach(function(f){
 var err=f.querySelector('.berr'),btn=f.querySelector('button');
 f.addEventListener('submit',function(e){e.preventDefault();err.textContent='';
   var email=f.email.value.trim();
@@ -426,6 +426,7 @@ f.addEventListener('submit',function(e){e.preventDefault();err.textContent='';
     err.textContent=(d&&(d.message||d.error))||'Оплата сейчас не открылась. Попробуйте ещё раз через минуту.';})
   .catch(function(){btn.disabled=false;btn.textContent='Купить за 690 ₽';
     err.textContent='Нет связи с сервером. Попробуйте ещё раз через минуту.';});});
+});
 })();
 """
 
@@ -559,6 +560,22 @@ details p{margin-top:4px}
 .rb.pre{background:none;border:1px solid var(--accent);color:var(--kind)}
 .rb:hover{text-decoration:none;filter:brightness(1.15)}
 .rec{align-items:start}
+.key-product{margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.key-product[open]{border-color:var(--accent)}
+.key-product>summary{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px;cursor:pointer;list-style:none}
+.key-product>summary::-webkit-details-marker{display:none}
+.key-product>summary::before{display:none}
+.key-product>summary img{width:100%;height:auto;border-radius:10px}
+.key-product strong,.key-description,.key-product small{display:block}
+.key-product strong{font-size:1.1rem;color:var(--text)}
+.key-product small,.key-description{color:var(--muted)}
+.key-description{margin-top:4px;font-weight:400}
+.key-toggle::after{content:'+';color:var(--accent);font-size:1.4rem}
+.key-product[open] .key-toggle::after{content:'−'}
+.key-body{padding:0 14px 16px 126px}
+.key-body audio{display:block;min-width:0}
+@media(max-width:560px){.key-product>summary{grid-template-columns:64px minmax(0,1fr) auto;gap:10px}.key-body{padding:0 14px 14px}}
+
 #klyuchi .rec:has(> div:only-child){grid-template-columns:minmax(0,1fr);padding:14px}
 #klyuchi .rec>div:only-child{display:flex;flex-direction:column;align-items:flex-start;align-self:stretch}
 #klyuchi .rec>div:only-child .rb{margin-top:auto;white-space:nowrap}
@@ -758,15 +775,57 @@ def demo_player(num, title):
             f'<audio controls preload="none" src="{path}" aria-label="Демо {num} · {html.escape(title, quote=True)}"></audio></details>')
 
 
+KEY_DESCRIPTIONS = {
+    "0.1": "Проверить, чем объяснение отличается от догадки.",
+    "0.2": "Разобраться, следует ли вывод из того, что вам известно.",
+    "0.3": "Вспомнить изученное без конспекта и проверить себя.",
+    "0.4": "Найти другой ход, когда привычный способ не работает.",
+    "1.1": "Разобраться, как изменится расчёт при новом условии.",
+    "1.2": "Представить поворот предмета и понять, поместится ли он в нишу.",
+    "1.3": "Отличить скорость изменения от того, сколько накопилось за всё время.",
+    "1.5": "Определить, как способ случайного выбора меняет шансы.",
+    "1.6": "Проверить, кого посчитали и чей ответ мог остаться за пределами опроса.",
+    "2.1": "Различить направление движения и направление изменения скорости.",
+    "2.2": "Проследить, куда передаётся энергия и как меняется разность температур.",
+    "2.3": "Предсказать, когда отклонится компас и когда появится ток в катушке.",
+}
+
+
+KEY_FORM = (
+    '<form class="bf" novalidate data-product="{product}">'
+    '<input type="email" name="email" required autocomplete="email" placeholder="Почта — на неё придут чек и ссылка" aria-label="Почта">'
+    '<input type="text" name="fio" autocomplete="name" placeholder="Имя (необязательно)" aria-label="Имя">'
+    '<input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
+    '<label class="agree"><input type="checkbox" name="agree" required><span>Принимаю '
+    '<a href="/oferta/">оферту</a> и <a href="/politika-konfidencialnosti/">политику конфиденциальности</a></span></label>'
+    '<button class="btn btn-buy" type="submit">Купить за 690 ₽</button>'
+    '<p class="berr" role="alert"></p></form>')
+
+
 def keys_shelf():
     rows = []
-    for num, title, _, _ in KEYS_ALL:
-        if num in RELEASED_KEYS:
-            url = "#kupit-zapis" if num == "0.1" else "#kupit-zapis-logika" if num == "0.2" else "/magazin/zakaz/?t=klyuchi-" + num.replace(".", "-")
-            rows.append(f'<div class="rec" id="k-{num.replace(".", "-")}"><div><b><i>{num}</i>{esc(title)}</b>{demo_player(num, title)}<a class="rb" href="{url}">Купить · 690 ₽</a></div></div>')
-    return shelf("klyuchi", "Аудиозаписи «Ключи»", "Готовые записи · 690 ₽ за выпуск · 16+. После оплаты ссылка придёт на почту.",
-                 '<div class="recs">' + "".join(rows) + '</div><p class="shelf-lead"><a class="btn btn-buy" href="/magazin/klyuchi/">Послушать отрывок и выбрать по описанию →</a></p>'
-                 + '<details class="keys-more"><summary>Оформить 0.1 или 0.2</summary>' + BUY_HTML + BUY_HTML_02 + '</details>')
+    for i, (num, title, area, _) in enumerate(KEYS_ALL, 1):
+        if num not in RELEASED_KEYS:
+            continue
+        slug = num.replace(".", "-")
+        product = "klyuchi-01" if num == "0.1" else "klyuchi-" + slug
+        legacy = {"0.1": ' id="kupit-zapis"', "0.2": ' id="kupit-zapis-logika"'}.get(num, "")
+        idea = KEYS_TEACH[num][1] if num in KEYS_TEACH else "Пять вопросов помогают проверить, на чём держится объяснение."
+        form = KEY_FORM.format(product=product)
+        rows.append(
+            f'<details class="key-product" id="k-{slug}"><summary>'
+            f'<img src="/magazin/img/k/{i:02d}.webp" width="96" height="96" alt="" loading="lazy">'
+            f'<span><small>Запись {num}</small><strong>{esc(title)}</strong>'
+            f'<span class="key-description">{esc(KEY_DESCRIPTIONS[num])}</span></span>'
+            '<span class="key-toggle" aria-hidden="true"></span></summary>'
+            f'<div class="key-body"{legacy}><p>{esc(idea)}</p>'
+            '<div class="listen"><b>Послушать первые 2 минуты бесплатно</b>'
+            f'<small>Лучше в стереонаушниках</small><audio controls preload="none" '
+            f'aria-label="Демо · {esc(title)}" src="/magazin/audio/demo/{slug}.mp3"></audio></div>'
+            '<p class="price">690 ₽ <small>· ссылка на запись после оплаты</small></p>'
+            f'{form}</div></details>')
+    return shelf("klyuchi", "Аудиозаписи «Ключи»", "Выберите запись, чтобы послушать первые две минуты. Полная запись — 690 ₽ · 16+.",
+                 "".join(rows) + '<p><a href="/magazin/klyuchi/">Вся программа «Ключей» →</a></p>')
 
 
 def build():
@@ -942,20 +1001,6 @@ def build_keys_library(nav, loader):
     catalog = order_catalog()
     cards = []
     groups = {}
-    descriptions = {
-        "0.1": "Проверить, чем объяснение отличается от догадки.",
-        "0.2": "Разобраться, следует ли вывод из того, что вам известно.",
-        "0.3": "Вспомнить изученное без конспекта и проверить себя.",
-        "0.4": "Найти другой ход, когда привычный способ не работает.",
-        "1.1": "Разобраться, как изменится расчёт при новом условии.",
-        "1.2": "Представить поворот предмета и понять, поместится ли он в нишу.",
-        "1.3": "Отличить скорость изменения от того, сколько накопилось за всё время.",
-        "1.5": "Определить, как способ случайного выбора меняет шансы.",
-        "1.6": "Проверить, кого посчитали и чей ответ мог остаться за пределами опроса.",
-        "2.1": "Различить направление движения и направление изменения скорости.",
-        "2.2": "Проследить, куда передаётся энергия и как меняется разность температур.",
-        "2.3": "Предсказать, когда отклонится компас и когда появится ток в катушке.",
-    }
     for index, (num, title, area, node) in enumerate(KEYS_ALL, 1):
         slug = num.replace(".", "-")
         product = catalog.get("klyuchi-" + slug, {})
@@ -967,8 +1012,8 @@ def build_keys_library(nav, loader):
         player = demo_player(num, title)
         title = html.escape(title)
         if not product.get("preorder"):
-            description = descriptions.get(num) or KEYS_TEACH[num][1]
-            cards.append(f'<article class="card"><img src="/magazin/img/k/{index:02}.webp" alt=""><div><small class="meta">Запись {num}</small><h3>{title}</h3><p>{html.escape(description)}</p>{player}<a class="btn btn-buy" href="{url}" aria-label="Купить {title} за {price} рублей">Купить · {price} ₽ →</a></div></article>')
+            description = KEY_DESCRIPTIONS.get(num) or KEYS_TEACH[num][1]
+            cards.append(f'<article class="card"><img src="/magazin/img/k/{index:02}.webp" alt=""><div><small class="meta">Запись {num}</small><h3>{title}</h3><p>{html.escape(description)}</p><a class="btn btn-buy" href="/magazin/#k-{slug}" aria-label="Открыть запись {num} · {title}">Открыть запись →</a></div></article>')
         else:
             block = num.split(".")[0]
             groups.setdefault(block, []).append(f'<div class="entry"><span>{num} · {title}</span>{player}<a href="{url}">Предзаказ · {price} ₽</a></div>')
