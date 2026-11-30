@@ -642,10 +642,10 @@ document.querySelectorAll('a[data-go]').forEach(function(a){a.addEventListener('
   if(t)setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'center'})},30);})});
 function fromHash(){var h=location.hash.slice(1),el=h&&document.getElementById(h);if(!el)return;
   var sh=el.classList.contains('shelf')?el:el.closest('.shelf');if(!sh)return;show(sh.id,false);
-  setTimeout(function(){el.scrollIntoView({block:sh===el?'start':'center'})},30);}
+  if(el.closest('details'))el.closest('details').open=true;setTimeout(function(){el.scrollIntoView({block:sh===el?'start':'center'})},30);}
 window.addEventListener('hashchange',fromHash);
 var h=location.hash.slice(1),byItem=h&&document.getElementById(h)&&document.getElementById(h).closest('.shelf');
-if(byItem){show(byItem.id,false);document.getElementById(h).scrollIntoView({block:'center'})}
+if(byItem){show(byItem.id,false);if(document.getElementById(h).closest('details'))document.getElementById(h).closest('details').open=true;document.getElementById(h).scrollIntoView({block:'center'})}
 else if(h&&document.querySelector('.shelf#'+CSS.escape(h)))show(h,true);
 /* Цель shop_buy с параметром товара: видно, что из магазина берут. */
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[data-p]'):null;if(!a)return;
@@ -777,7 +777,7 @@ def build():
         shelf("fredi", "Фреди — программа-собеседник", "",
               '<div class="list">%s</div>' % by("fredi")),
         shelf("klyuchi", "Аудиосерия «Ключи» — фундамент предметов", "",
-              '<div class="keys"><span class="status">три записи — в продаже · остальные 44 — предзаказ по 690 ₽, выход ' + KEYS_DUE + '</span>\n'
+              '<div class="keys"><a class="btn btn-buy" href="/magazin/klyuchi/">Выбрать аудиозапись →</a> <span class="status">три записи — в продаже · остальные 44 — предзаказ по 690 ₽, выход ' + KEYS_DUE + '</span>\n'
               '<p class="shelf-lead">Серия коротких аудиозаписей: одна запись — один предмет, 15–20 минут, '
               'два голоса в наушниках. Понять, с чего начать, помогает бесплатный тест ниже.</p>\n'
               '<a class="kt-cta" href="/testy/klyuchi-karta-probelov/" onclick="try{ym(108138656,\'reachGoal\',\'klyuchi_test_from_shop\')}catch(e){}">'
@@ -941,6 +941,38 @@ ym(108138656,'init',{ssr:true,webvisor:true,clickmap:true,referrer:document.refe
         f.write(page)
     print("записано: magazin/index.html — категорий %d, товаров %d" % (len(CATS), len(PRODUCTS)))
     order_pages(nav, loader)
+    build_keys_library()
+
+
+def build_keys_library():
+    from pathlib import Path
+    catalog = order_catalog()
+    cards = []
+    groups = {}
+    descriptions = {
+        "0.1": "Проверить, чем объяснение отличается от догадки.",
+        "0.2": "Разобраться, следует ли вывод из того, что вам известно.",
+        "0.3": "Выяснить, что вы можете вспомнить без конспекта.",
+    }
+    for index, (num, title, area, node) in enumerate(KEYS_ALL, 1):
+        slug = num.replace(".", "-")
+        product = catalog.get("klyuchi-" + slug, {})
+        url = "/magazin/zakaz/?t=klyuchi-" + slug
+        if num in ("0.1", "0.2"):
+            anchor = "kupit-zapis" if num == "0.1" else "kupit-zapis-logika"
+            url = "/magazin/#" + anchor
+        price = product.get("amount", 690)
+        title = html.escape(title)
+        if not product.get("preorder"):
+            description = descriptions.get(num) or KEYS_TEACH[num][1]
+            cards.append(f'<article class="card"><img src="/magazin/img/k/{index:02}.webp" alt=""><div><small class="meta">Запись {num}</small><h3>{title}</h3><p>{html.escape(description)}</p><a href="{url}" aria-label="Купить {title} за {price} рублей">Купить · {price} ₽ →</a></div></article>')
+        else:
+            block = num.split(".")[0]
+            groups.setdefault(block, []).append(f'<div class="entry"><span>{num} · {title}</span><a href="{url}">Предзаказ · {price} ₽</a></div>')
+    sections = [f'<details><summary>{html.escape(KEY_BLOCKS[key])} ({len(rows)})</summary>{"".join(rows)}</details>' for key, rows in groups.items()]
+    template = Path(__file__).with_name("keys-page.html").read_text(encoding="utf-8-sig")
+    page = template.replace("@CARDS@", "".join(cards)).replace("@GROUPS@", "".join(sections))
+    (Path(ROOT) / "magazin/klyuchi/index.html").write_text(page, encoding="utf8")
 
 
 def order_catalog():
