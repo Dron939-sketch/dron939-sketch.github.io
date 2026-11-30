@@ -445,7 +445,7 @@ FAQ = [
      "появляется ссылка на прослушивание — с телефона или компьютера. Ссылка личная, "
      "пожалуйста, не пересылайте её."),
     ("Когда выйдут остальные «Ключи»?",
-     "Серия выходит по одной записи. «Ум-объяснитель», «Логика» и «Учиться и помнить» уже продаются. На остальные 44 "
+     "Серия выходит по одной записи. Записи 0.1–0.4 и 1.1–1.3 уже продаются. На остальные 40 "
      "можно оформить предзаказ — 690 ₽. Срок выхода — " + KEYS_DUE + ": ссылка придёт на почту "
      "в день выхода записи, делать ничего не нужно. О выходе новых записей — в Telegram-канале."),
 ]
@@ -709,6 +709,9 @@ def shelf(key, title, lead, body, extra=""):
                 body, extra))
 
 
+RELEASED_KEYS = {"0.1", "0.2", "0.3", "0.4", "1.1", "1.2", "1.3"}
+
+
 def recs_html():
     out, cur = [], None
     for i, (num, title, grows, node) in enumerate(KEYS_ALL, 1):
@@ -718,7 +721,7 @@ def recs_html():
                 out.append("</div>")
             if cur == "0":
                 # Первый блок виден, остальные 43 — по нажатию: на телефоне список занимал пять экранов.
-                out.append('<details class="all"><summary>Вся программа — %d %s · три в продаже, остальные — предзаказ по 690 ₽</summary>' % (
+                out.append('<details class="all"><summary>Вся программа — %d %s · семь в продаже, остальные — предзаказ по 690 ₽</summary>' % (
                     len(KEYS_ALL), count_word(len(KEYS_ALL), ("запись", "записи", "записей"))))
             out.append('<div class="recs-h">%s. %s</div><div class="recs">' % (blk, KEY_BLOCKS[blk]))
             cur = blk
@@ -727,7 +730,7 @@ def recs_html():
             mark, more = "<em>в продаже · 690 ₽</em>", ('<a class="rb" href="#%s">Купить · 690 ₽</a>' % anchor)
         else:
             f, k = KEYS_TEACH[num]
-            released = num == "0.3"
+            released = num in RELEASED_KEYS
             mark = "<em>в продаже · 690 ₽</em>" if released else ""
             btn_class, action = ("rb", "Купить") if released else ("rb pre", "Предзаказ")
             more = ('<small class="teach">Учит замечать: %s. Ключевая идея: %s</small>'
@@ -740,6 +743,17 @@ def recs_html():
     out.append("</div></details>")
     out.append('<p class="legend">◆ — запись-узел: собирает в одно несколько предыдущих.</p>')
     return "\n".join(out)
+
+
+def keys_shelf():
+    rows = []
+    for num, title, _, _ in KEYS_ALL:
+        if num in RELEASED_KEYS:
+            url = "#kupit-zapis" if num == "0.1" else "#kupit-zapis-logika" if num == "0.2" else "/magazin/zakaz/?t=klyuchi-" + num.replace(".", "-")
+            rows.append(f'<div class="rec" id="k-{num.replace(".", "-")}"><div><b><i>{num}</i>{esc(title)}</b><a class="rb" href="{url}">Купить · 690 ₽</a></div></div>')
+    return shelf("klyuchi", "Аудиозаписи «Ключи»", "Готовые записи · 690 ₽ за выпуск · 16+. После оплаты ссылка придёт на почту.",
+                 '<div class="recs">' + "".join(rows) + '</div><p class="shelf-lead"><a class="btn btn-buy" href="/magazin/klyuchi/">Послушать отрывок и выбрать по описанию →</a></p>'
+                 + '<details class="keys-more"><summary>Оформить 0.1 или 0.2</summary>' + BUY_HTML + BUY_HTML_02 + '</details>')
 
 
 def build():
@@ -776,41 +790,7 @@ def build():
               '<div class="list">%s</div>' % by("igry"), more("igry")),
         shelf("fredi", "Фреди — программа-собеседник", "",
               '<div class="list">%s</div>' % by("fredi")),
-        shelf("klyuchi", "Аудиосерия «Ключи» — фундамент предметов", "",
-              '<div class="keys"><a class="btn btn-buy" href="/magazin/klyuchi/">Выбрать аудиозапись →</a> <span class="status">три записи — в продаже · остальные 44 — предзаказ по 690 ₽, выход ' + KEYS_DUE + '</span>\n'
-              '<p class="shelf-lead">Серия коротких аудиозаписей: одна запись — один предмет, 15–20 минут, '
-              'два голоса в наушниках. Понять, с чего начать, помогает бесплатный тест ниже.</p>\n'
-              '<a class="kt-cta" href="/testy/klyuchi-karta-probelov/" onclick="try{ym(108138656,\'reachGoal\',\'klyuchi_test_from_shop\')}catch(e){}">'
-              '<b>С какой записи начать?</b><span>Тест «Карта пробелов»: 22 бытовые ситуации, 5–7 минут. Покажет, каких понятий '
-              'вам не хватает, к чему это ведёт и какие записи закрывают пробел.</span><i>Пройти тест →</i></a>\n'
-              '<p style="margin-top:10px">Вспомните предмет, который в школе так и не дался: формулы были, а понимания — нет. '
-              'Обычно дело не в способностях. Не хватило каркаса — нескольких идей, из которых остальное выводится само, — '
-              'и привычки смотреть на предмет под нужным углом.</p>\n'
-              + '<details class="keys-more"><summary>Все 47 записей, условия и покупка</summary>'
-              + BUY_HTML +
-              BUY_HTML_02 +
-              '<p>«Ключи» — 47 аудиозаписей по 15–20 минут, по одной на предмет: логика, математика, физика, химия, биология, '
-              'информатика, язык, литература, история, экономика, музыка и другие. В каждой — история героя, который сам '
-              'открывает закон, настройка внимания под этот предмет, порядок мышления и четыре-шесть ключевых идей.</p>\n'
-              '<p><b style="color:var(--text)">Кому:</b> взрослым, которые хотят наконец понять «свою нелюбимую» науку, и '
-              'родителям, которые хотят дать записи старшекласснику перед новой темой, — с 16 лет. Детских записей нет: '
-              'ребёнку младше — бесплатный курс <a href="/blog/lektorij/kak-uchitsya/">«Как учиться»</a>, прочитайте сами и перескажите.</p>\n'
-              '<p><b style="color:var(--text)">Как это устроено:</b> «Ключи» — суггестивная техника с двойным '
-              'наведением. В наушниках два голоса: в одном ухе — история героя, в другом — голос, который ведёт '
-              'ваше внимание; местами они звучат вместе. Пока вы следите за историей, второй голос направляет '
-              'внимание на то, что в предмете главное. Первые минуты — расслабление, как перед сном: голос предлагает закрыть глаза '
-              'и замедлить дыхание. Вы всё слышите и можете остановить запись в любой момент. Дальше — история и '
-              'загадки, на которые вы отвечаете про себя.</p>\n'
-              '<p><b style="color:var(--text)">Цена и формат:</b> 690 ₽ за запись. После оплаты на почту и на страницу '
-              'приходит личная ссылка на прослушивание — с телефона или компьютера.</p>\n'
-              '<p><b style="color:var(--text)">Что даст — честно:</b> запись не «загружает» предмет. Она ставит каркас и привычку '
-              'внимания, на которые дальше ложится практика.</p>\n'
-              '%s</details>\n'
-              '<p class="note" style="margin-top:10px">Записи слушают в наушниках, в расслабленном состоянии. Не за рулём; при '
-              'эпилепсии и серьёзных психических расстройствах — после консультации с врачом.</p>\n'
-              '<p class="note">О выходе новых записей — в <a href="https://t.me/meysternlp" target="_blank" '
-              'rel="noopener">Telegram-канале</a>.</p></div>' % (
-                  recs_html(),)),
+        keys_shelf(),
         shelf("vybor", "Подобрать под задачу", "Начните с того, что мешает сейчас, а не с того, что кажется самым полным.",
               '<table class="pick">%s</table>' % "".join(
                   '<tr><td>%s</td><td>%s</td></tr>' % r for r in PICK)),
@@ -941,10 +921,10 @@ ym(108138656,'init',{ssr:true,webvisor:true,clickmap:true,referrer:document.refe
         f.write(page)
     print("записано: magazin/index.html — категорий %d, товаров %d" % (len(CATS), len(PRODUCTS)))
     order_pages(nav, loader)
-    build_keys_library()
+    build_keys_library(nav, loader)
 
 
-def build_keys_library():
+def build_keys_library(nav, loader):
     from pathlib import Path
     catalog = order_catalog()
     cards = []
@@ -952,7 +932,11 @@ def build_keys_library():
     descriptions = {
         "0.1": "Проверить, чем объяснение отличается от догадки.",
         "0.2": "Разобраться, следует ли вывод из того, что вам известно.",
-        "0.3": "Выяснить, что вы можете вспомнить без конспекта.",
+        "0.3": "Вспомнить изученное без конспекта и проверить себя.",
+        "0.4": "Найти другой ход, когда привычный способ не работает.",
+        "1.1": "Разобраться, как изменится расчёт при новом условии.",
+        "1.2": "Представить поворот предмета и понять, поместится ли он в нишу.",
+        "1.3": "Отличить скорость изменения от того, сколько накопилось за всё время.",
     }
     for index, (num, title, area, node) in enumerate(KEYS_ALL, 1):
         slug = num.replace(".", "-")
@@ -965,13 +949,15 @@ def build_keys_library():
         title = html.escape(title)
         if not product.get("preorder"):
             description = descriptions.get(num) or KEYS_TEACH[num][1]
-            cards.append(f'<article class="card"><img src="/magazin/img/k/{index:02}.webp" alt=""><div><small class="meta">Запись {num}</small><h3>{title}</h3><p>{html.escape(description)}</p><a href="{url}" aria-label="Купить {title} за {price} рублей">Купить · {price} ₽ →</a></div></article>')
+            cards.append(f'<article class="card"><img src="/magazin/img/k/{index:02}.webp" alt=""><div><small class="meta">Запись {num}</small><h3>{title}</h3><p>{html.escape(description)}</p><a class="btn btn-buy" href="{url}" aria-label="Купить {title} за {price} рублей">Купить · {price} ₽ →</a></div></article>')
         else:
             block = num.split(".")[0]
             groups.setdefault(block, []).append(f'<div class="entry"><span>{num} · {title}</span><a href="{url}">Предзаказ · {price} ₽</a></div>')
     sections = [f'<details><summary>{html.escape(KEY_BLOCKS[key])} ({len(rows)})</summary>{"".join(rows)}</details>' for key, rows in groups.items()]
     template = Path(__file__).with_name("keys-page.html").read_text(encoding="utf-8-sig")
-    page = template.replace("@CARDS@", "".join(cards)).replace("@GROUPS@", "".join(sections))
+    page = (template.replace("@NAV@", nav + loader % ("header", "header"))
+            .replace("@FOOT@", '<div id="footer-placeholder"></div>' + loader % ("footer", "footer"))
+            .replace("@STYLE@", CSS)).replace("@CARDS@", "".join(cards)).replace("@GROUPS@", "".join(sections))
     (Path(ROOT) / "magazin/klyuchi/index.html").write_text(page, encoding="utf8")
 
 
@@ -998,7 +984,7 @@ def order_catalog():
         if num in ("0.1", "0.2"):
             continue
         f, k = KEYS_TEACH[num]
-        released = num == "0.3"
+        released = num in RELEASED_KEYS
         cat["klyuchi-" + num.replace(".", "-")] = {
             "name": "«Ключи». Запись %s «%s»" % (num, title), "amount": 690,
             "img": "/magazin/img/k/%02d.webp" % i, "digital": True, "preorder": not released,
