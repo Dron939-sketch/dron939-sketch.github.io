@@ -368,8 +368,8 @@ BUY_HTML = (
     '<p class="who">Как ум ищет объяснения и чем открытие отличается от приметы: пять «двигателей» '
     'и пять вопросов-выключателей. Первая в серии — с неё остальные слушаются легче. '
     'Суггестивная техника с двойным наведением: два голоса, по одному в каждом ухе, — слушать в наушниках.</p>'
-    '<div class="listen"><b>Послушать отрывок — 46 секунд</b><small>Кухня, мокрая бутылка и проверка, которую Лёва придумал сам</small>'
-    '<audio controls preload="none" src="/magazin/audio/klyuchi-um-otryvok.mp3"></audio></div>'
+    '<div class="listen"><b>Послушать первые 2 минуты бесплатно</b><small>Начало полной записи</small>'
+    '<audio controls preload="none" src="/magazin/audio/demo/0-1.mp3"></audio></div>'
     '<div class="price">690 ₽ <small>· ссылка сразу после оплаты</small></div>'
     '<form class="bf" novalidate data-product="klyuchi-01">'
     '<input type="email" name="email" required autocomplete="email" placeholder="Почта — на неё придут чек и ссылка" aria-label="Почта">'
@@ -489,6 +489,7 @@ h3{font-size:1rem;font-weight:620;line-height:1.3}
 .tip{display:none;grid-column:1/-1;background:var(--card2);border:1px solid rgba(58,134,255,.45);border-radius:12px;padding:10px 14px;color:var(--muted);font-size:.92rem}
 .tip.on{display:block}
 .tip b{color:var(--text)}
+.key-demo{min-width:0;width:100%;margin:4px 0 8px}.key-demo summary{cursor:pointer;color:var(--accent);font:600 .9rem/1.45 Inter,system-ui,sans-serif;padding:6px 0}.key-demo audio{display:block;width:100%;max-width:340px;height:36px}.library .card div,.rec div{min-width:0}.library .card div{flex:1}.library .key-demo summary{padding:6px 0}
 /* витрины */
 .shelf{padding:22px 0 8px}
 .js .shelf{display:block}
@@ -745,12 +746,21 @@ def recs_html():
     return "\n".join(out)
 
 
+def demo_player(num, title):
+    slug = num.replace(".", "-")
+    path = f"/magazin/audio/demo/{slug}.mp3"
+    if not os.path.isfile(os.path.join(ROOT, path.lstrip("/"))):
+        return ""
+    return (f'<details class="key-demo"><summary>Послушать 2 минуты бесплатно</summary>'
+            f'<audio controls preload="none" src="{path}" aria-label="Демо {num} · {html.escape(title, quote=True)}"></audio></details>')
+
+
 def keys_shelf():
     rows = []
     for num, title, _, _ in KEYS_ALL:
         if num in RELEASED_KEYS:
             url = "#kupit-zapis" if num == "0.1" else "#kupit-zapis-logika" if num == "0.2" else "/magazin/zakaz/?t=klyuchi-" + num.replace(".", "-")
-            rows.append(f'<div class="rec" id="k-{num.replace(".", "-")}"><div><b><i>{num}</i>{esc(title)}</b><a class="rb" href="{url}">Купить · 690 ₽</a></div></div>')
+            rows.append(f'<div class="rec" id="k-{num.replace(".", "-")}"><div><b><i>{num}</i>{esc(title)}</b>{demo_player(num, title)}<a class="rb" href="{url}">Купить · 690 ₽</a></div></div>')
     return shelf("klyuchi", "Аудиозаписи «Ключи»", "Готовые записи · 690 ₽ за выпуск · 16+. После оплаты ссылка придёт на почту.",
                  '<div class="recs">' + "".join(rows) + '</div><p class="shelf-lead"><a class="btn btn-buy" href="/magazin/klyuchi/">Послушать отрывок и выбрать по описанию →</a></p>'
                  + '<details class="keys-more"><summary>Оформить 0.1 или 0.2</summary>' + BUY_HTML + BUY_HTML_02 + '</details>')
@@ -886,7 +896,7 @@ ym(108138656,'init',{ssr:true,webvisor:true,clickmap:true,referrer:document.refe
 </head>
 <body>
 %(nav)s
-%(hload)s
+%(hload)s<script defer src="/magazin/audio/demo-player.js"></script>
 
 <div class="hero"><div class="wrap">
 <div class="crumbs"><a href="/">Главная</a> / Магазин</div>
@@ -951,13 +961,14 @@ def build_keys_library(nav, loader):
             anchor = "kupit-zapis" if num == "0.1" else "kupit-zapis-logika"
             url = "/magazin/#" + anchor
         price = product.get("amount", 690)
+        player = demo_player(num, title)
         title = html.escape(title)
         if not product.get("preorder"):
             description = descriptions.get(num) or KEYS_TEACH[num][1]
-            cards.append(f'<article class="card"><img src="/magazin/img/k/{index:02}.webp" alt=""><div><small class="meta">Запись {num}</small><h3>{title}</h3><p>{html.escape(description)}</p><a class="btn btn-buy" href="{url}" aria-label="Купить {title} за {price} рублей">Купить · {price} ₽ →</a></div></article>')
+            cards.append(f'<article class="card"><img src="/magazin/img/k/{index:02}.webp" alt=""><div><small class="meta">Запись {num}</small><h3>{title}</h3><p>{html.escape(description)}</p>{player}<a class="btn btn-buy" href="{url}" aria-label="Купить {title} за {price} рублей">Купить · {price} ₽ →</a></div></article>')
         else:
             block = num.split(".")[0]
-            groups.setdefault(block, []).append(f'<div class="entry"><span>{num} · {title}</span><a href="{url}">Предзаказ · {price} ₽</a></div>')
+            groups.setdefault(block, []).append(f'<div class="entry"><span>{num} · {title}</span>{player}<a href="{url}">Предзаказ · {price} ₽</a></div>')
     sections = [f'<details><summary>{html.escape(KEY_BLOCKS[key])} ({len(rows)})</summary>{"".join(rows)}</details>' for key, rows in groups.items()]
     template = Path(__file__).with_name("keys-page.html").read_text(encoding="utf-8-sig")
     page = (template.replace("@NAV@", nav + loader % ("header", "header"))
