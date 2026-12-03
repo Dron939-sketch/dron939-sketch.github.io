@@ -52,7 +52,7 @@
   <header>
     <div class="kicker">Коломна · информационная политика</div>
     <h1>Симулятор специалиста по инфополитике</h1>
-    <div class="sub">16 ситуаций из городов Московской области. Сначала — выбор из готовых действий, потом — где ответа нет и нужно предложить своё.</div>
+    <div class="sub">22 задания из городов Московской области. Выбор из готовых действий, свои решения без подсказки — и навык: определять основание за аргументацией.</div>
   </header>
 
   <div class="progress"><span id="progress">Задание 0 из 0</span><span id="counter"></span></div>
@@ -326,19 +326,129 @@ const LEVEL2 = [
   }
 ];
 
+// ---------- УРОВЕНЬ 3: основание за аргументацией ----------
+// Навык: перед тем как согласиться или спорить, назвать, НА ЧЁМ стоит
+// утверждение. Оснований семь: факт, документ/экспертиза, авторитет,
+// обобщение, интерес, эмоция, традиция. Путать их — самая частая ошибка.
+const LEVEL_BASIS = [
+  {
+    tag: "Основание · должность",
+    scenario: "В ленте: «Снег во дворе уберут завтра — так сказал начальник службы». Жители обсуждают.",
+    question: "На чём стоит этот аргумент?",
+    options: [
+      { t: "На авторитете: говорит тот, кто отвечает за уборку", ok: true, why: "Это аргумент к должности, а не к факту. Он весом, но проверяем только делом — завтрашним двором." },
+      { t: "На факте: двор уже видели убранным", ok: false, why: "Никто не видел — именно поэтому это обещание, а не факт." },
+      { t: "На интересе: службе выгодно обещать", ok: false, why: "Интерес возможен, но в самом утверждении он не назван. Основание — должность говорящего." },
+      { t: "На традиции: так всегда убирали", ok: false, why: "О традиции речи нет." }
+    ]
+  },
+  {
+    tag: "Основание · документ",
+    scenario: "«Мост закрывают, потому что в заключении экспертизы написано: несущие конструкции изношены на 70%».",
+    question: "На чём стоит этот аргумент?",
+    options: [
+      { t: "На документе: есть заключение с цифрой износа", ok: true, why: "Это самый проверяемый тип основания. Его сила — в том, что заключение можно прочитать и оспорить." },
+      { t: "На авторитете: сказал главный инженер", ok: false, why: "Инженер может быть тем, кто зачитал заключение, но основание — сам документ." },
+      { t: "На эмоции: боятся обрушения", ok: false, why: "Страх — следствие, а не основание." },
+      { t: "На интересе: подрядчику выгоден ремонт", ok: false, why: "Интерес возможен, но утверждение стоит на цифре из заключения." }
+    ]
+  },
+  {
+    tag: "Основание · опрос",
+    scenario: "«Жители против одностороннего движения — 80% проголосовали против в опросе в городском паблике».",
+    question: "На чём стоит этот аргумент?",
+    options: [
+      { t: "На опросе: есть цифра 80%", ok: true, why: "Основание — опрос. Но его сила зависит от выборки: голосовали в паблике все, а ездят по улице немногие." },
+      { t: "На факте: движение уже не работает", ok: false, why: "Движение ещё не вводили — проверять нечего." },
+      { t: "На авторитете: так решило большинство", ok: false, why: "«Большинство» здесь — это и есть опрос, а не отдельное основание." },
+      { t: "На традиции: улица всегда была двусторонней", ok: false, why: "Традиция в утверждении не названа." }
+    ]
+  },
+  {
+    tag: "Основание · обобщение",
+    scenario: "«Ремонт больницы задержится — все стройки в области задерживаются».",
+    question: "На чём стоит этот аргумент?",
+    options: [
+      { t: "На обобщении: «все стройки» вместо этой", ok: true, why: "Это индукция по нескольким случаям, выданная за правило. Проверяется только конкретным графиком этой больницы." },
+      { t: "На документе: есть график с новым сроком", ok: false, why: "Графика никто не приводил." },
+      { t: "На факте: ремонт уже сорван", ok: false, why: "Ремонт идёт — сорванным его никто не называл." },
+      { t: "На интересе: подрядчику выгодно тянуть", ok: false, why: "Интерес не назван; утверждение стоит на «все так делают»." }
+    ]
+  },
+  {
+    tag: "Основание · интерес",
+    scenario: "«Тариф на вывоз мусора надо поднять выше — иначе компания разорится и город останется без вывоза».",
+    question: "На чём стоит этот аргумент?",
+    options: [
+      { t: "На интересе: говорит компания, чей тариф поднимают", ok: true, why: "Это не значит «врёт». Но основание — интерес говорящего, и его надо назвать вслух, а цифры проверить отдельно." },
+      { t: "На факте: компания уже разорилась", ok: false, why: "Компания работает." },
+      { t: "На эмоции: страх остаться без вывоза", ok: false, why: "Страх здесь — приём усиления, но основание — интерес." },
+      { t: "На экспертизе: есть расчёт себестоимости", ok: false, why: "Расчёта не приложено — только угроза разорения." }
+    ]
+  },
+  {
+    tag: "Основание · эмоция",
+    scenario: "«Неужели вам не жалко стариков, которые будут ездить в другой город на лечение?»",
+    question: "На чём стоит этот аргумент?",
+    options: [
+      { t: "На эмоции: жалость вместо факта", ok: true, why: "Проблема реальна, но основание аргумента — чувство. Проверять надо маршрут, транспорт и срок, а не силу жалости." },
+      { t: "На факте: старики уже ездят", ok: false, why: "Это может быть правдой, но в утверждении нет ни одного факта — только вопрос-укол." },
+      { t: "На документе: есть справка о ремонте", ok: false, why: "Справки нет." },
+      { t: "На авторитете: так сказал врач", ok: false, why: "Врача в утверждении нет." }
+    ]
+  }
+];
+
 const state = { i: 0, score: 0, answered: false };
 const stage = document.getElementById('stage');
 const progress = document.getElementById('progress');
 const barfill = document.getElementById('barfill');
 const counter = document.getElementById('counter');
 
+const TOTAL = LEVEL1.length + LEVEL2.length + LEVEL_BASIS.length;
+
 function render() {
-  progress.textContent = `Задание ${Math.min(state.i + 1, LEVEL1.length + LEVEL2.length)} из ${LEVEL1.length + LEVEL2.length}`;
-  barfill.style.width = Math.round((state.i / (LEVEL1.length + LEVEL2.length)) * 100) + '%';
+  progress.textContent = `Задание ${Math.min(state.i + 1, TOTAL)} из ${TOTAL}`;
+  barfill.style.width = Math.round((state.i / TOTAL) * 100) + '%';
   stage.innerHTML = '';
   if (state.i < LEVEL1.length) renderChoice(LEVEL1[state.i]);
   else if (state.i < LEVEL1.length + LEVEL2.length) renderFree(LEVEL2[state.i - LEVEL1.length]);
+  else if (state.i < TOTAL) renderBasis(LEVEL_BASIS[state.i - LEVEL1.length - LEVEL2.length]);
   else renderFinal();
+}
+
+// Уровень 3: тот же выбор из четырёх, но на экране — фраза и вопрос,
+// на чём она стоит. Отдельная функция, чтобы не трогать разметку выборов.
+function renderBasis(item) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<span class="tag hard">${item.tag}</span><div class="scenario">${item.scenario}</div><div class="q">${item.question}</div><div id="opts"></div><div class="feedback" id="fb"></div>`;
+  stage.appendChild(card);
+  const opts = card.querySelector('#opts');
+  const fb = card.querySelector('#fb');
+  item.options.forEach((o, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = o.t;
+    b.onclick = () => {
+      if (state.answered) return;
+      state.answered = true;
+      opts.querySelectorAll('.opt').forEach((el, j) => {
+        el.disabled = true;
+        if (item.options[j].ok) el.classList.add('correct');
+        if (j === idx && !o.ok) el.classList.add('wrong');
+      });
+      if (o.ok) { state.score++; fb.className = 'feedback ok show'; fb.innerHTML = '<b>Верно.</b> ' + o.why; }
+      else { fb.className = 'feedback no show'; fb.innerHTML = '<b>Не то.</b> ' + o.why + '<br><i>Правильно — подсвеченный вариант.</i>'; }
+      const next = document.createElement('button');
+      next.className = 'btn';
+      next.textContent = state.i + 1 < TOTAL ? 'Дальше →' : 'К финалу →';
+      next.onclick = () => { state.i++; state.answered = false; render(); };
+      fb.appendChild(document.createElement('br'));
+      fb.appendChild(next);
+    };
+    opts.appendChild(b);
+  });
 }
 
 function renderChoice(item) {
@@ -390,7 +500,7 @@ function renderFree(item) {
     card.querySelector('#showModel').classList.add('hidden');
     const next = document.createElement('button');
     next.className = 'btn ghost';
-    next.textContent = (state.i + 1 < LEVEL1.length + LEVEL2.length) ? 'Дальше →' : 'К финалу →';
+    next.textContent = (state.i + 1 < TOTAL) ? 'Дальше →' : 'К финалу →';
     next.onclick = () => { state.i++; render(); };
     card.appendChild(next);
   };
@@ -399,17 +509,18 @@ function renderFree(item) {
 function renderFinal() {
   barfill.style.width = '100%';
   progress.textContent = 'Готово';
-  const totalL1 = LEVEL1.length;
-  const pct = Math.round((state.score / totalL1) * 100);
+  const totalScore = LEVEL1.length + LEVEL_BASIS.length;
+  const pct = Math.round((state.score / totalScore) * 100);
   let verdict = 'Пока слабо. Перечитайте части II–IV пособия.';
-  if (pct >= 80) verdict = 'Хорошо. Вы видите линию и не обещаете лишнего.';
-  else if (pct >= 50) verdict = 'Средне. Ошибки — в первом шаге: сначала видимость, потом обещания.';
+  if (pct >= 80) verdict = 'Хорошо. Вы видите линию, основание аргумента и не обещаете лишнего.';
+  else if (pct >= 50) verdict = 'Средне. Ошибки — в первом шаге: сначала видимость, потом обещания. И проверяйте, на чём стоит аргумент.';
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `<span class="tag">Результат</span>
-    <div class="score">Выбор: <b>${state.score}</b> из ${totalL1} (${pct}%)</div>
+    <div class="score">Выбор и основания: <b>${state.score}</b> из ${totalScore} (${pct}%)</div>
     <p>${verdict}</p>
     <p class="hint">Шесть сложных заданий проверяются не баллами, а разбором. Если ваш ответ не совпал с разбором — это не ошибка: сравните, что у вас было в линии, канале и агенте.</p>
+    <p class="hint">Уровень «Основание» — навык, который работает каждый день: прежде чем согласиться, спросите, на чём стоит утверждение — факт, документ, авторитет, обобщение, интерес, эмоция или традиция.</p>
     <button class="btn" onclick="location.reload()">Пройти заново</button>`;
   stage.appendChild(card);
 }
