@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Симулятор специалиста по информационной политике</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #eef1f4; color: #1b1b1b;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }
+  header { border-bottom: 2px solid #8a6a28; padding-bottom: 14px; margin-bottom: 22px; }
+  .kicker { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #8a6a28; }
+  h1 { font-size: 26px; margin: 8px 0 6px; line-height: 1.2; }
+  .sub { color: #555; font-size: 15px; }
+  .progress { font-size: 13px; color: #666; margin: 14px 0 8px; }
+  .bar { height: 6px; background: #d9dee3; border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
+  .bar > div { height: 100%; background: #2b4a7d; width: 0%; transition: width .3s; }
+  .card {
+    background: #fff; border-radius: 10px; padding: 22px 24px;
+    box-shadow: 0 2px 12px rgba(30,50,80,.08); margin-bottom: 18px;
+  }
+  .tag { display: inline-block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+    background: #eef2f8; color: #2b4a7d; padding: 3px 9px; border-radius: 20px; margin-bottom: 10px; }
+  .tag.hard { background: #fdf0e6; color: #a15c1a; }
+  .scenario { font-size: 17px; margin: 6px 0 14px; }
+  .scenario b { color: #1b1b1b; }
+  .q { font-weight: bold; margin: 16px 0 10px; }
+  .opt {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: #f7f9fb; border: 1px solid #d5dce4; border-radius: 8px;
+    padding: 13px 15px; margin-bottom: 9px; font: inherit; font-size: 15px; color: #1b1b1b;
+    transition: background .15s, border-color .15s;
+  }
+  .opt:hover { background: #eef3f9; border-color: #2b4a7d; }
+  .opt.correct { background: #e8f5e9; border-color: #2e7d32; }
+  .opt.wrong { background: #fdecea; border-color: #c62828; }
+  .opt:disabled { cursor: default; opacity: .92; }
+  .feedback { margin-top: 14px; padding: 12px 15px; border-radius: 8px; font-size: 14.5px; display: none; }
+  .feedback.ok { background: #e8f5e9; border-left: 3px solid #2e7d32; }
+  .feedback.no { background: #fdecea; border-left: 3px solid #c62828; }
+  .feedback.show { display: block; }
+  textarea {
+    width: 100%; min-height: 120px; padding: 12px; font: inherit; font-size: 15px;
+    border: 1px solid #d5dce4; border-radius: 8px; resize: vertical; background: #f7f9fb;
+  }
+  .btn {
+    display: inline-block; cursor: pointer; border: none; border-radius: 8px;
+    background: #2b4a7d; color: #fff; padding: 11px 22px; font: inherit; font-size: 15px;
+    margin-top: 12px;
+  }
+  .btn:hover { background: #1f3a63; }
+  .btn.ghost { background: transparent; color: #2b4a7d; border: 1px solid #2b4a7d; }
+  .model { margin-top: 14px; padding: 14px 16px; background: #f7f4ec; border-left: 3px solid #8a6a28;
+    border-radius: 6px; display: none; font-size: 14.5px; }
+  .model.show { display: block; }
+  .model h4 { margin: 0 0 8px; font-size: 14px; color: #8a6a28; letter-spacing: 1px; text-transform: uppercase; }
+  .model ul { margin: 6px 0 0; padding-left: 18px; }
+  .model li { margin-bottom: 5px; }
+  .score { font-size: 18px; margin: 6px 0 14px; }
+  .score b { color: #2b4a7d; font-size: 24px; }
+  .final-actions { margin-top: 18px; }
+  .hint { font-size: 13.5px; color: #666; margin-top: 8px; }
+  .hidden { display: none !important; }
+  footer { margin-top: 30px; font-size: 12px; color: #888; border-top: 1px solid #d5dce4; padding-top: 12px; }
+  @media (max-width: 560px) {
+    h1 { font-size: 21px; }
+    .card { padding: 16px 16px; }
+    .scenario { font-size: 15.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Коломна · Информационная политика</div>
+    <h1>Симулятор специалиста по инфополитике</h1>
+    <div class="sub">Шесть ситуаций с выбором, потом три — где ответа нет. Правильный ответ не подсказывается до того, как вы решили.</div>
+  </header>
+
+  <div class="progress" id="progress">Задание 0 из 0</div>
+  <div class="bar"><div id="barfill"></div></div>
+
+  <div id="stage"></div>
+
+  <footer>
+    Учебный симулятор. Ситуации типовые; решения — не единственно возможные. Проверка — ваша этика и результат.
+  </footer>
+</div>
+
+<script>
+const LEVEL1 = [
+  {
+    tag: "Снег",
+    scenario: "Двор в снегу. В «Подслушано» 40 жалоб. Служба отвечает: «ведётся работа». Люди злятся сильнее.",
+    question: "Что делаете первым?",
+    options: [
+      { t: "Публикую список: кто отвечает за двор, какая техника, график уборки", ok: true,
+        why: "Сначала — видимость. Пока не видно, кто отвечает, любая уборка не считается." },
+      { t: "Отвечаю в «Подслушано»: «ведётся работа»", ok: false,
+        why: "Это та же отписка. Она и порождает злость." },
+      { t: "Обещаю: «завтра всё уберём»", ok: false,
+        why: "Обещание без подтверждённого срока — первое, что ломает доверие." },
+      { t: "Удаляю жалобы, чтобы не нагнетать", ok: false,
+        why: "Удаление критики — прямой путь к скандалу." }
+    ]
+  },
+  {
+    tag: "Снег · шаг 2",
+    scenario: "Список ответственных опубликован. Жители всё равно пишут в «Подслушано» — привычка.",
+    question: "Что делаете дальше?",
+    options: [
+      { t: "Даю ответ с номером заявки и ссылкой на приложение, где виден статус", ok: true,
+        why: "Так жалоба превращается в дело, а лента — в точку входа." },
+      { t: "Отвечаю в ленте полностью, как раньше", ok: false,
+        why: "Тогда в приложение никто не пойдёт: в ленте уже всё ответили." },
+      { t: "Перестаю отвечать в ленте: пусть идут в приложение", ok: false,
+        why: "Без ответа в ленте житель решит, что его игнорируют." },
+      { t: "Прошу администратора сообщества удалять жалобы", ok: false,
+        why: "Это давление на площадку, а не работа с причиной." }
+    ]
+  },
+  {
+    tag: "Одностороннее движение",
+    scenario: "Улицу хотят сделать односторонней. Жители против: «как к подъезду подъехать?», «скорая не проедет».",
+    question: "Что делаете первым?",
+    options: [
+      { t: "Объявляю не решение, а вопрос: предлагаем, обсуждаем, показываем схему", ok: true,
+        why: "Пока это решение — люди защищаются. Когда вопрос — участвуют." },
+      { t: "Публикую постановление: «так решено»", ok: false,
+        why: "Решение без обсуждения гарантирует конфликт." },
+      { t: "Молчу, пока не спросят", ok: false,
+        why: "Молчание тоже позиция — и её прочитают как «уже решили»." },
+      { t: "Сразу отменяю, раз недовольны", ok: false,
+        why: "Отмена без разбора — тоже отказ от управления." }
+    ]
+  },
+  {
+    tag: "Одностороннее · шаг 2",
+    scenario: "Схема показана. Часть жителей всё равно против. ГИБДД за, старшие — против.",
+    question: "Что делаете?",
+    options: [
+      { t: "Запускаю пилот на 2 недели и обещаю отменить, если будет хуже", ok: true,
+        why: "Пилот снимает спор: не «кто прав», а «что получилось»." },
+      { t: "Продавливаю решение: большинство всё равно за", ok: false,
+        why: "Продавленное решение живёт до первого скандала." },
+      { t: "Откладываю на неопределённый срок", ok: false,
+        why: "Отложить — не решить. Проблема вернётся." },
+      { t: "Устраиваю голосование в соцсетях", ok: false,
+        why: "Голосование в ленте не отражает улицу: голосуют все, ездят немногие." }
+    ]
+  },
+  {
+    tag: "Больница на ремонте",
+    scenario: "Больницу закрыли на ремонт. Жители должны ехать в другой город. «Нас бросили», «как ехать старику?».",
+    question: "Что делаете в первые сутки?",
+    options: [
+      { t: "Публикую карту: где помощь, как добраться, сколько ехать, кто сопровождает", ok: true,
+        why: "Страх держится на неопределённости. Карта превращает страх в маршрут." },
+      { t: "Объясняю, что ремонт нужен", ok: false,
+        why: "Объяснение необходимости не отвечает на «как мне быть завтра»." },
+      { t: "Обещаю: «скоро откроем»", ok: false,
+        why: "Срок без подтверждения — второе обещание, которое не сдержите." },
+      { t: "Жду, когда откроется, тогда и поговорим", ok: false,
+        why: "Молчание в кризис читается как «бросили»." }
+    ]
+  },
+  {
+    tag: "Слух",
+    scenario: "По городу идёт слух: «мэр не наш, его прислали, ему на нас плевать».",
+    question: "Что делаете?",
+    options: [
+      { t: "Организую встречу во дворе: слушает, записывает, отвечает, через неделю возвращается с результатом", ok: true,
+        why: "Слух о «чужом» гасится только личной встречей и повторным приходом." },
+      { t: "Публикую опровержение в официальном канале", ok: false,
+        why: "Опровержение в официальном канале не доходит до тех, кто верит слуху." },
+      { t: "Ищу, кто распространяет, и наказываю", ok: false,
+        why: "Поиск виноватых подтверждает слух: «точно что-то скрывают»." },
+      { t: "Игнорирую: слухи всегда были", ok: false,
+        why: "Слух без ответа закрепляется." }
+    ]
+  }
+];
+
+const LEVEL2 = [
+  {
+    tag: "Сложное · без подсказки",
+    scenario: "Закрыли школу на ремонт. Детей распределили по другим школам. Родители недовольны: «далеко», «в классе 35 человек», «учителя не те».",
+    question: "Что вы сделаете? Опишите решение: линию, каналы, агента, проверку.",
+    model: [
+      "Линия: позиция — «ремонт нужен, иначе хуже»; антипозиция — «дети не должны потерять год».",
+      "Каналы: лента (расписание и маршруты), газета (объявление с адресами), род. чаты, встреча.",
+      "Агент: учитель или председатель родительского комитета, которого знают.",
+      "Действие: карта «кто куда», транспорт, классы не переполнены — проверить и сказать честно.",
+      "Проверка: жалобы, посещаемость, опрос родителей, срок ремонта.",
+      "Ошибка, которую нельзя: сказать «потерпите» без плана."
+    ]
+  },
+  {
+    tag: "Сложное · без подсказки",
+    scenario: "Убрали маршрутку. Пожилые люди не могут доехать до поликлиники. Водители говорят: «маршрут убыточный».",
+    question: "Что вы сделаете? Опишите решение: линию, каналы, агента, проверку.",
+    model: [
+      "Линия: позиция — «маршрут должен быть»; антипозиция — «нельзя держать убыточный любой ценой».",
+      "Каналы: лента (расписание замены), объявления на остановках, газета, ТВ.",
+      "Агент: водитель или кондуктор, которого знают; старшие по подъездам.",
+      "Действие: временный маршрут/соцтакси, расписание, телефон, кто отвечает.",
+      "Проверка: сколько пользуются, жалобы, время до поликлиники.",
+      "Ошибка: молчать или обещать «скоро вернём» без плана."
+    ]
+  },
+  {
+    tag: "Сложное · без подсказки",
+    scenario: "Подняли тариф на вывоз мусора. Люди говорят: «а мусор не вывозят», «платим за воздух».",
+    question: "Что вы сделаете? Опишите решение: линию, каналы, агента, проверку.",
+    model: [
+      "Линия: позиция — «тариф нужен для вывоза»; антипозиция — «нельзя платить за неоказанную услугу».",
+      "Каналы: лента (фото вывоза, график), газета (разбор с цифрами), встреча.",
+      "Агент: дворник или старший по дому — подтверждает, что вывозят.",
+      "Действие: публичный график вывоза, номер, перерасчёт за пропуски, проверка.",
+      "Проверка: жалобы, количество пропусков, перерасчёты.",
+      "Ошибка: объяснять тариф, не показав услугу."
+    ]
+  }
+];
+
+const state = { i: 0, score: 0, total: LEVEL1.length + LEVEL2.length, answered: false };
+
+const stage = document.getElementById('stage');
+const progress = document.getElementById('progress');
+const barfill = document.getElementById('barfill');
+
+function updateProgress() {
+  progress.textContent = `Задание ${state.i + 1} из ${state.total}`;
+  barfill.style.width = Math.round((state.i / state.total) * 100) + '%';
+}
+
+function render() {
+  updateProgress();
+  stage.innerHTML = '';
+  if (state.i < LEVEL1.length) renderChoice(LEVEL1[state.i]);
+  else if (state.i < state.total) renderFree(LEVEL2[state.i - LEVEL1.length]);
+  else renderFinal();
+}
+
+function renderChoice(item) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <span class="tag">${item.tag}</span>
+    <div class="scenario">${item.scenario}</div>
+    <div class="q">${item.question}</div>
+    <div id="opts"></div>
+    <div class="feedback" id="fb"></div>`;
+  stage.appendChild(card);
+  const opts = card.querySelector('#opts');
+  const fb = card.querySelector('#fb');
+  item.options.forEach((o, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = o.t;
+    b.onclick = () => {
+      if (state.answered) return;
+      state.answered = true;
+      opts.querySelectorAll('.opt').forEach((el, j) => {
+        el.disabled = true;
+        if (item.options[j].ok) el.classList.add('correct');
+        if (j === idx && !o.ok) el.classList.add('wrong');
+      });
+      if (o.ok) { state.score++; fb.className = 'feedback ok show'; fb.innerHTML = '<b>Верно.</b> ' + o.why; }
+      else { fb.className = 'feedback no show'; fb.innerHTML = '<b>Не то.</b> ' + o.why + '<br><i>Правильно — подсвеченный вариант.</i>'; }
+      const next = document.createElement('button');
+      next.className = 'btn';
+      next.textContent = state.i + 1 < state.total ? 'Дальше →' : 'К финалу →';
+      next.onclick = () => { state.i++; state.answered = false; render(); };
+      fb.appendChild(document.createElement('br'));
+      fb.appendChild(next);
+    };
+    opts.appendChild(b);
+  });
+}
+
+function renderFree(item) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <span class="tag hard">${item.tag}</span>
+    <div class="scenario">${item.scenario}</div>
+    <div class="q">${item.question}</div>
+    <textarea id="ans" placeholder="Линия: что меняем и что бережём.
+Каналы: где это увидят.
+Агент: через кого дойдёт.
+Действие: что делаем по шагам.
+Проверка: как поймём, что сработало."></textarea>
+    <button class="btn" id="showModel">Сверить с разбором →</button>
+    <div class="model" id="model">
+      <h4>Разбор</h4>
+      <ul>${item.model.map(m => '<li>' + m + '</li>').join('')}</ul>
+    </div>`;
+  stage.appendChild(card);
+  card.querySelector('#showModel').onclick = () => {
+    card.querySelector('#model').classList.add('show');
+    card.querySelector('#showModel').classList.add('hidden');
+    const next = document.createElement('button');
+    next.className = 'btn ghost';
+    next.textContent = state.i + 1 < state.total ? 'Дальше →' : 'К финалу →';
+    next.onclick = () => { state.i++; render(); };
+    card.appendChild(next);
+  };
+}
+
+function renderFinal() {
+  barfill.style.width = '100%';
+  progress.textContent = 'Готово';
+  const card = document.createElement('div');
+  card.className = 'card';
+  const pct = Math.round((state.score / LEVEL1.length) * 100);
+  let verdict = 'Пока слабо. Перечитайте части II–IV пособия.';
+  if (pct >= 80) verdict = 'Хорошо. Вы видите линию и не обещаете лишнего.';
+  else if (pct >= 50) verdict = 'Средне. Ошибки — в первом шаге: сначала видимость, потом обещания.';
+  card.innerHTML = `
+    <div class="tag">Результат</div>
+    <div class="score">Выбор: <b>${state.score}</b> из ${LEVEL1.length} (${pct}%)</div>
+    <p>${verdict}</p>
+    <p class="hint">Три сложных задания проверяются не баллами, а разбором. Если ваш ответ не совпал с разбором — это не ошибка: сравните, что у вас было в линии, канале и агенте.</p>
+    <div class="final-actions">
+      <button class="btn" onclick="location.reload()">Пройти заново</button>
+    </div>`;
+  stage.appendChild(card);
+}
+
+render();
+</script>
+</body>
+</html>
