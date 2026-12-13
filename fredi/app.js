@@ -3763,7 +3763,9 @@ function initShareBtn() {
     btn._fShareInited = true;
 
     btn.addEventListener('click', async () => {
-        const shareUrl = 'https://fredi-frontend-flz2.onrender.com/';
+        // Старый адрес на Render больше не отвечает: друг по ссылке попадал
+        // в никуда. Ведём на приложение на сайте.
+        const shareUrl = 'https://meysternlp.ru/fredi/';
         const data = {
             title: 'Фреди — виртуальный психолог',
             text: 'Попробуй Фреди — AI-психолог с голосом, толкованием снов и персональным профилем',
