@@ -8,8 +8,10 @@
   <url><loc>https://meysternlp.ru/press/</loc><lastmod>2026-10-30</lastmod><priority>0.5</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/kontakty/</loc><lastmod>2026-08-25</lastmod><priority>0.5</priority><changefreq>yearly</changefreq></url>
   <url><loc>https://meysternlp.ru/magazin/</loc><lastmod>2026-11-07</lastmod><priority>0.9</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://meysternlp.ru/magazin/klyuchi/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
   <url><loc>https://meysternlp.ru/knigi/</loc><lastmod>2026-08-25</lastmod><priority>0.9</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/igry/</loc><lastmod>2026-08-27</lastmod><priority>0.9</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://meysternlp.ru/igry/politika.html</loc><lastmod>2026-12-13</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/treningi/</loc><lastmod>2026-08-25</lastmod><priority>0.9</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/treningi/proryv.html</loc><lastmod>2026-08-25</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/blog/</loc><lastmod>2026-08-18</lastmod><priority>0.9</priority><changefreq>weekly</changefreq></url>
@@ -474,7 +476,7 @@
   <url><loc>https://meysternlp.ru/blog/psihologiya-trusosti-geroi-ne-protivopolozhnost-trusam.html</loc><lastmod>2026-05-26</lastmod><priority>1.0</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/blog/pereproshivka-reakcii-chto-rabotaet-i-chto-mif.html</loc><lastmod>2026-05-26</lastmod><priority>1.0</priority><changefreq>monthly</changefreq></url>
 
-  <url><loc>https://meysternlp.ru/virtual-psychologist/</loc><lastmod>2026-09-01</lastmod><priority>0.95</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://meysternlp.ru/virtual-psychologist/</loc><lastmod>2026-12-13</lastmod><priority>0.95</priority><changefreq>monthly</changefreq></url>
 <url><loc>https://meysternlp.ru/psiholog-po-podpiske/</loc><lastmod>2026-09-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://meysternlp.ru/kakoj-ii-psiholog-luchshe/</loc><lastmod>2026-09-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url>
@@ -539,7 +541,7 @@
   </url>
   <url>
     <loc>https://meysternlp.ru/test-na-proforientaciyu/</loc>
-    <lastmod>2026-09-14</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -629,13 +631,13 @@
   </url>
   <url>
     <loc>https://meysternlp.ru/soprotivlenie-izmeneniyam/</loc>
-    <lastmod>2026-09-03</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://meysternlp.ru/variatika/</loc>
-    <lastmod>2026-09-03</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -778,11 +780,11 @@
   <url><loc>https://meysternlp.ru/sobytiya/</loc><lastmod>2026-08-25</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/treningi/razgovornyy-gipnoz-standart.html</loc><lastmod>2026-08-25</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/treningi/razgovornyy-gipnoz-samostoyatelnyy.html</loc><lastmod>2026-08-25</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://meysternlp.ru/igry/marketolog.html</loc><lastmod>2026-07-19</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://meysternlp.ru/igry/variatika-basic.html</loc><lastmod>2026-07-19</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://meysternlp.ru/igry/marketolog.html</loc><lastmod>2026-12-13</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://meysternlp.ru/igry/variatika-basic.html</loc><lastmod>2026-12-13</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/igry/variatika-pravila.html</loc><lastmod>2026-09-24</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://meysternlp.ru/igry/variatika-progressive.html</loc><lastmod>2026-07-19</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://meysternlp.ru/igry/variatika-intensive.html</loc><lastmod>2026-07-19</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://meysternlp.ru/igry/variatika-progressive.html</loc><lastmod>2026-12-13</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://meysternlp.ru/igry/variatika-intensive.html</loc><lastmod>2026-12-13</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/igry/tri-puti.html</loc><lastmod>2026-09-21</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/blog/rebenok-uchitsya-svoemu-treneru.html</loc><lastmod>2026-06-29</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://meysternlp.ru/blog/nado-bylo-skazat.html</loc><lastmod>2026-06-30</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>

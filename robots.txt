@@ -66,16 +66,24 @@ Disallow: /admin/
 Disallow: /private/
 Crawl-delay: 1
 
-# AI-краулеры — разрешаем, чтобы Фреди и Андрей Мейстер появлялись
-# в ответах ChatGPT, Claude, Perplexity и т. п.
+# AI-краулеры и ассистенты — разрешаем, чтобы Фреди, Лекторий и Андрей
+# Мейстер появлялись в ответах ChatGPT, Claude, Perplexity, Gemini, Алисы.
+# Отдельная группа отменяет правила для «*», поэтому служебные разделы
+# закрыты и здесь. Обучающие боты (GPTBot, ClaudeBot, Google-Extended,
+# Applebot-Extended) и поисковые (OAI-SearchBot, Claude-SearchBot,
+# PerplexityBot) — разные агенты: запрет одних не трогает других.
+# Карта для языковых моделей: https://meysternlp.ru/llms.txt
 User-agent: GPTBot
-Allow: /
-
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
 User-agent: ClaudeBot
-Allow: /
-
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 User-agent: PerplexityBot
-Allow: /
-
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
 User-agent: YandexAdditional
 Allow: /
+Disallow: /admin/
+Disallow: /private/
