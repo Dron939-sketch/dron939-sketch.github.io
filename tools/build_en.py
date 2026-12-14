@@ -292,7 +292,7 @@ def home():
 <ol class="steps">
 <li class="done"><b>Recordings ready</b><span>every subject</span></li>
 <li class="now"><b>Final trials</b><span>focus group, checking the result</span></li>
-<li><b>Access opens</b><span>expected 1 December 2026</span></li>
+<li><b>Access opens</b><span>once the result is confirmed · news on <a href="https://t.me/meysternlp">Telegram</a></span></li>
 </ol>
 </div></section>
 <section class="sec"><div class="wrap">
