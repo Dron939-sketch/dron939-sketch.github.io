@@ -12907,6 +12907,90 @@
    "rubric": "lektorij",
    "level": "n",
    "mins": 18
+  },
+  {
+   "slug": "lekciya-shar-1-obojti-krugom",
+   "title": "Обойти кругом — Лекция 1",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 16
+  },
+  {
+   "slug": "lekciya-shar-2-chto-zapisala-by-kamera",
+   "title": "Что записала бы камера — Лекция 2",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 14
+  },
+  {
+   "slug": "lekciya-shar-3-cherez-kogo-eto-prihodit",
+   "title": "Через кого это приходит — Лекция 3",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 14
+  },
+  {
+   "slug": "lekciya-shar-4-chestnyj-povod-i-kopilka",
+   "title": "Честный повод и Копилка — Лекция 4",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 14
+  },
+  {
+   "slug": "lekciya-shar-5-razobrat-udachu",
+   "title": "Разобрать удачу — Лекция 5",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 14
+  },
+  {
+   "slug": "lekciya-shar-6-pochemu-ne-skladyvaetsya",
+   "title": "Почему не складывается — Лекция 6",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 14
+  },
+  {
+   "slug": "lekciya-shar-7-chem-eto-konchitsya",
+   "title": "Чем это кончится — Лекция 7",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 14
+  },
+  {
+   "slug": "lekciya-shar-8-prognoz-v-procentah",
+   "title": "Прогноз в процентах — Лекция 8",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 14
+  },
+  {
+   "slug": "lekciya-shar-9-radi-chego-i-kakimi-putyami",
+   "title": "Ради чего и какими путями — Лекция 9",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 14
+  },
+  {
+   "slug": "lekciya-shar-10-predlozhenie-i-signal",
+   "title": "Предложение и сигнал — Лекция 10",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 14
+  },
+  {
+   "slug": "lekciya-shar-11-polnyj-cikl",
+   "title": "Полный цикл — Лекция 11",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 14
+  },
+  {
+   "slug": "lekciya-shar-12-zamer-i-ekzamen",
+   "title": "Замер и экзамен — Лекция 12",
+   "rubric": "lektorij",
+   "level": "n",
+   "mins": 15
   }
  ]
 }
