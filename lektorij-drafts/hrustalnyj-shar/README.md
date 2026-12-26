@@ -20,5 +20,8 @@
 
 - [Карта курса](karta-kursa.md)
 - [Лекция 1. Обойти кругом](lekciya-shar-1-obojti-krugom.html)
+- [Лекция 2. Что записала бы камера](lekciya-shar-2-chto-zapisala-by-kamera.html)
+- [Лекция 3. Через кого это приходит](lekciya-shar-3-cherez-kogo-eto-prihodit.html)
+- [Лекция 4. Честный повод и Копилка](lekciya-shar-4-chestnyj-povod-i-kopilka.html)
 
 Список выше — версия для живой группы. Лекции для сайта переделываются по методичке и лежат здесь же в HTML.
