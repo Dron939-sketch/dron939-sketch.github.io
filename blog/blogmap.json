@@ -12991,6 +12991,13 @@
    "rubric": "lektorij",
    "level": "n",
    "mins": 15
+  },
+  {
+   "slug": "krug-emocij-biblioteka-zamen",
+   "title": "Замкнутый круг эмоций: как его разорвать и чем заменить",
+   "rubric": "emocii",
+   "level": "n",
+   "mins": 20
   }
  ]
 }
